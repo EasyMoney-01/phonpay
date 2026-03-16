@@ -175,33 +175,27 @@ app.post('/api/generate-payload', generateLimiter, (req, res) => {
 
     if (!vendor || typeof vendor !== 'string' || vendor.trim() === '') {
       errors.push({ field: 'vendor', message: 'vendor is required and must be a non-empty string' });
+    } else if (!VENDORS[vendor.trim().toLowerCase()]) {
+      errors.push({ field: 'vendor', message: `Must be one of: ${Object.keys(VENDORS).join(', ')}` });
     }
+
     if (amount === undefined || amount === null || amount === '') {
       errors.push({ field: 'amount', message: 'amount is required' });
+    } else {
+      const parsedAmount = parseFloat(amount);
+      if (isNaN(parsedAmount) || parsedAmount <= 0) {
+        errors.push({ field: 'amount', message: 'amount must be a positive number' });
+      } else if (parsedAmount > 1000000) {
+        errors.push({ field: 'amount', message: 'amount cannot exceed 10,00,000' });
+      }
     }
 
     if (errors.length) {
       return sendError(res, 400, 'Validation failed', { errors });
     }
 
+    const vendorKey    = vendor.trim().toLowerCase();
     const parsedAmount = parseFloat(amount);
-    if (isNaN(parsedAmount) || parsedAmount <= 0) {
-      return sendError(res, 400, 'amount must be a positive number', {
-        errors: [{ field: 'amount', message: 'amount must be a positive number' }],
-      });
-    }
-    if (parsedAmount > 1000000) {
-      return sendError(res, 400, 'amount cannot exceed 10,00,000', {
-        errors: [{ field: 'amount', message: 'amount cannot exceed 10,00,000' }],
-      });
-    }
-
-    const vendorKey = vendor.trim().toLowerCase();
-    if (!VENDORS[vendorKey]) {
-      return sendError(res, 400, `Invalid vendor. Allowed: ${Object.keys(VENDORS).join(', ')}`, {
-        errors: [{ field: 'vendor', message: `Must be one of: ${Object.keys(VENDORS).join(', ')}` }],
-      });
-    }
 
     const transactionId = uuidv4().replace(/-/g, '').toUpperCase();
     const timestamp     = new Date().toISOString();
