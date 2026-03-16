@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: upi-soundbox-api
+    env: node
+    region: singapore
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: NODE_ENV
+        value: production
